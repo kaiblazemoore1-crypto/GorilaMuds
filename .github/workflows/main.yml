@@ -19,25 +19,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Download repository
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
 
-      # 2. Extract Unity project
+      - name: Check Unity license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ] || [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "Unity license secrets are missing!"
+            exit 1
+          fi
+          echo "Unity license configuration found."
+
       - name: Extract Unity project
         run: |
-          set -euo pipefail
+          set -e
           mkdir -p .unityproject
           unzip -q GorilaMuds_Unity_Starter.zip -d .unityproject
 
-          if [ ! -f ".unityproject/GorilaMuds/ProjectSettings/ProjectVersion.txt" ]; then
-            echo "Unity project not found!"
-            exit 1
-          fi
+          test -f .unityproject/GorilaMuds/ProjectSettings/ProjectVersion.txt
 
-          echo "Unity project extracted successfully!"
+          echo "Unity project extracted!"
 
-      # 3. Cache Unity files
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
@@ -46,37 +55,33 @@ jobs:
           restore-keys: |
             Unity-Android-
 
-      # 4. Build Android APK
-      - name: Build GORILAMUDS
+      - name: Build GORILAMUDS APK
         uses: game-ci/unity-builder@v4
+
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+
         with:
           projectPath: .unityproject/GorilaMuds
           unityVersion: auto
           targetPlatform: Android
           buildMethod: GorilaMuds.Editor.GorilaMudsBuild.BuildQuestApk
-          # The Unity project is extracted from a ZIP during the workflow,
-          # so the temporary .unityproject folder is intentionally untracked.
           allowDirtyBuild: true
 
-      # 5. Check APK
       - name: Verify APK
         run: |
-          set -euo pipefail
           APK=".unityproject/GorilaMuds/Build/GorilaMuds-Quest.apk"
 
           if [ ! -s "$APK" ]; then
-            echo "APK was not created!"
-            find .unityproject/GorilaMuds -maxdepth 5 -type f -name "*.apk" -print
+            echo "APK was not generated!"
             exit 1
           fi
 
+          echo "APK successfully generated!"
           ls -lh "$APK"
 
-      # 6. Upload APK
       - name: Upload GORILAMUDS APK
         uses: actions/upload-artifact@v4
         with:
