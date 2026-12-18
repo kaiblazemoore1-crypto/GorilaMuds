@@ -1,1 +1,117 @@
+name: Build GORILAMUDS Quest APK
 
+on:
+  push:
+    paths:
+      - "GorilaMuds_Unity_Starter.zip"
+      - ".github/workflows/main.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-unity-license:
+    name: Check Unity license setup
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - name: Check for UNITY_LICENSE secret
+        id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        shell: bash
+        run: |
+          if [[ -n "$UNITY_LICENSE" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "Unity license secret is configured."
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "UNITY_LICENSE is not set. The activation-file job will run."
+          fi
+
+  request-unity-activation:
+    name: Request Unity activation file
+    needs: check-unity-license
+    if: needs.check-unity-license.outputs.configured == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request manual activation file
+        id: activation
+        uses: game-ci/unity-request-activation-file@v2
+
+      - name: Upload Unity activation file
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity-Activation-File
+          path: ${{ steps.activation.outputs.filePath }}
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Explain next step
+        run: |
+          echo "Download the Unity-Activation-File artifact from this workflow run."
+          echo "Use the .alf file on Unity's license activation page to obtain a .ulf file."
+          echo "Add the complete .ulf file contents to Settings > Secrets and variables > Actions as UNITY_LICENSE."
+          echo "Then run this workflow again using Run workflow."
+
+  build-quest-apk:
+    name: Build Android APK
+    needs: check-unity-license
+    if: needs.check-unity-license.outputs.configured == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Unity project from uploaded ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s GorilaMuds_Unity_Starter.zip
+          mkdir -p .unityproject
+          unzip -q GorilaMuds_Unity_Starter.zip -d .unityproject
+          test -f .unityproject/GorilaMuds/ProjectSettings/ProjectVersion.txt
+          test -f .unityproject/GorilaMuds/Assets/GorilaMuds/Editor/GorilaMudsBuild.cs
+          echo "Unity project extracted successfully."
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: .unityproject/GorilaMuds/Library
+          key: UnityLibrary-6000.7.0f1-Android-${{ hashFiles('GorilaMuds_Unity_Starter.zip') }}
+          restore-keys: |
+            UnityLibrary-6000.7.0f1-Android-
+
+      - name: Build GORILAMUDS for Quest
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .unityproject/GorilaMuds
+          unityVersion: auto
+          targetPlatform: Android
+          buildMethod: GorilaMuds.Editor.GorilaMudsBuild.BuildQuestApk
+
+      - name: Verify APK output
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=".unityproject/GorilaMuds/Build/GorilaMuds-Quest.apk"
+          if [[ ! -s "$APK" ]]; then
+            echo "APK was not created at $APK"
+            find .unityproject/GorilaMuds -maxdepth 4 -type f -name "*.apk" -print
+            exit 1
+          fi
+          ls -lh "$APK"
+
+      - name: Upload Quest APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GORILAMUDS-Quest-APK
+          path: .unityproject/GorilaMuds/Build/GorilaMuds-Quest.apk
+          if-no-files-found: error
+          retention-days: 14
