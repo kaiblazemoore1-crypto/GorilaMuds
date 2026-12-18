@@ -26,5 +26,9 @@ environment/defaults/default_clear_color=Color(0.12, 0.18, 0.23, 1)
 [xr]
 openxr/enabled=true
 openxr/reference_space=1
+openxr/form_factor=0
+openxr/view_configuration=1
+openxr/environment_blend_mode=0
+openxr/startup_alert=true
 openxr/default_action_map="res://openxr_action_map.tres"
 shaders/enabled=true
