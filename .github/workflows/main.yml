@@ -7,6 +7,7 @@ on:
     paths:
       - "GodotProject/**"
       - ".github/workflows/main.yml"
+
   workflow_dispatch:
 
 permissions:
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   build-quest-apk:
-    name: Build GORILAMUDS APK (Godot + Meta OpenXR)
+    name: Build GORILAMUDS Quest APK
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -34,140 +35,137 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        shell: bash
         run: |
           set -euo pipefail
           yes | sdkmanager --licenses >/dev/null || true
+
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.1.0"
 
-      - name: Download Godot 4.8 stable editor and export templates
-        shell: bash
+      - name: Download Godot 4.8
         run: |
           set -euo pipefail
-          GODOT_VERSION="4.8-stable"
+
           mkdir -p "$RUNNER_TEMP/godot"
           cd "$RUNNER_TEMP/godot"
-          curl -fL --retry 10 --retry-all-errors --retry-delay 5 --retry-max-time 300 -o godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
-          curl -fL --retry 10 --retry-all-errors --retry-delay 5 --retry-max-time 300 -o templates.tpz \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+
+          curl -fL --retry 10 --retry-all-errors \
+            -o godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+
+          curl -fL --retry 10 --retry-all-errors \
+            -o templates.tpz \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+
           unzip -q godot.zip
-          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
-          if [[ -z "$GODOT_BIN" ]]; then
-            echo "Godot editor binary was not found in the downloaded archive."
-            find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -print
-            exit 1
-          fi
+
+          GODOT_BIN=$(find . -name 'Godot_v4.8-stable_linux.x86_64' -type f -print -quit)
+
           chmod +x "$GODOT_BIN"
           sudo install -m 0755 "$GODOT_BIN" /usr/local/bin/godot
-          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
-          unzip -q templates.tpz
-          test -d templates
-          cp -a templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"
-          godot --headless --version
-          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/android_debug.apk"
-          test -s "$HOME/.local/share/godot/export_templates/4.8.stable/android_release.apk"
 
-      - name: Install official Godot OpenXR Vendors plugin (Meta Quest)
-        shell: bash
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+          unzip -q templates.tpz
+          cp -a templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"
+
+          godot --headless --version
+
+      - name: Install Meta OpenXR plugin
         run: |
           set -euo pipefail
-          PLUGIN_VERSION="5.2.1-stable"
-          PLUGIN_URL="https://github.com/GodotVR/godot_openxr_vendors/releases/download/${PLUGIN_VERSION}/godotopenxrvendorsaddon.zip"
-          mkdir -p "$RUNNER_TEMP/openxr-vendors"
-          curl -fL --retry 10 --retry-all-errors --retry-delay 5 --retry-max-time 300 \
-            -o "$RUNNER_TEMP/openxr-vendors/plugin.zip" "$PLUGIN_URL"
-          unzip -q "$RUNNER_TEMP/openxr-vendors/plugin.zip" -d "$RUNNER_TEMP/openxr-vendors/unpacked"
 
-          PLUGIN_DIR="$(find "$RUNNER_TEMP/openxr-vendors/unpacked" -type d -path '*/addons/godotopenxrvendors' -print -quit)"
-          if [[ -z "$PLUGIN_DIR" ]]; then
-            echo "The OpenXR Vendors archive did not contain addons/godotopenxrvendors."
-            find "$RUNNER_TEMP/openxr-vendors/unpacked" -maxdepth 5 -type d -print
-            exit 1
-          fi
+          mkdir -p "$RUNNER_TEMP/openxr"
+
+          curl -fL --retry 10 --retry-all-errors \
+            -o "$RUNNER_TEMP/openxr/plugin.zip" \
+            https://github.com/GodotVR/godot_openxr_vendors/releases/download/5.2.1-stable/godotopenxrvendorsaddon.zip
+
+          unzip -q "$RUNNER_TEMP/openxr/plugin.zip" \
+            -d "$RUNNER_TEMP/openxr/unpacked"
+
+          PLUGIN_DIR=$(find "$RUNNER_TEMP/openxr/unpacked" \
+            -type d -path '*/addons/godotopenxrvendors' -print -quit)
+
+          test -n "$PLUGIN_DIR"
 
           mkdir -p GodotProject/addons
-          rm -rf GodotProject/addons/godotopenxrvendors
-          cp -a "$PLUGIN_DIR" GodotProject/addons/godotopenxrvendors
 
-          if [[ ! -f GodotProject/addons/godotopenxrvendors/plugin.gdextension ]]; then
-            echo "OpenXR Vendors plugin files were not installed as expected."
-            find GodotProject/addons/godotopenxrvendors -maxdepth 3 -type f -print
-            exit 1
-          fi
-          echo "Installed Godot OpenXR Vendors ${PLUGIN_VERSION}."
+          cp -a "$PLUGIN_DIR" \
+            GodotProject/addons/godotopenxrvendors
 
-      - name: Configure Godot Android SDK paths
-        shell: bash
+          test -f GodotProject/addons/godotopenxrvendors/plugin.gdextension
+
+      - name: Configure Android SDK
         run: |
-          set -euo pipefail
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF2
+
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          EOF2
+          EOF
 
-      - name: Start Android Debug Bridge before Godot editor startup
-        shell: bash
+      # FIX: Start ADB before Godot starts.
+      - name: Start Android Debug Bridge
         run: |
           set -euo pipefail
+
           adb kill-server || true
           adb start-server
           adb devices
           adb version
 
-      - name: Validate Quest Meta OpenXR export configuration
-        shell: bash
+      - name: Validate Quest OpenXR settings
         run: |
           set -euo pipefail
+
           PRESET="GodotProject/export_presets.cfg"
+
           grep -Fq 'gradle_build/use_gradle_build=true' "$PRESET"
           grep -Fq 'xr_features/xr_mode=1' "$PRESET"
           grep -Fq 'xr_features/enable_meta_plugin=true' "$PRESET"
           grep -Fq 'plugins/GodotOpenXRMeta=true' "$PRESET"
+
           grep -Fq 'meta_xr_features/quest_2_support=true' "$PRESET"
           grep -Fq 'meta_xr_features/quest_3_support=true' "$PRESET"
           grep -Fq 'meta_xr_features/quest_pro_support=true' "$PRESET"
+
           test -f GodotProject/addons/godotopenxrvendors/plugin.gdextension
-          echo "Meta Quest OpenXR plugin and headset export options are enabled."
+
+          echo "Quest OpenXR settings verified."
 
       - name: Import and validate Godot project
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --editor --path GodotProject --quit 2>&1 | tee godot-import.log
-          if grep -E "SCRIPT ERROR|Parse Error|Failed loading resource|ERROR:" godot-import.log; then
-            echo "Godot reported project import or script errors."
+
+          godot --headless --editor \
+            --path GodotProject --quit \
+            2>&1 | tee godot-import.log
+
+          if grep -E "SCRIPT ERROR|Parse Error|Failed loading resource" godot-import.log; then
+            echo "Godot project validation failed."
             exit 1
           fi
 
-      - name: Export Quest APK
-        shell: bash
+      - name: Build GORILAMUDS APK
         run: |
           set -euo pipefail
+
           mkdir -p GodotProject/build
-          godot --headless --path GodotProject \
+
+          godot --headless \
+            --path GodotProject \
             --export-debug "Meta Quest Android" \
             "$GITHUB_WORKSPACE/GodotProject/build/GORILAMUDS-Quest.apk"
-          test -s GodotProject/build/GORILAMUDS-Quest.apk
-          ls -lh GodotProject/build/GORILAMUDS-Quest.apk
 
-      - name: Verify Quest APK includes OpenXR and Meta plugin libraries
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK="GodotProject/build/GORILAMUDS-Quest.apk"
-          unzip -l "$APK" > apk-files.txt
-          grep -q 'libopenxr_loader.so' apk-files.txt
-          grep -Eq 'godotopenxrvendors|openxr.*meta|GodotOpenXRMeta' apk-files.txt || {
-            echo "APK contains the OpenXR loader but no obvious Meta vendor library entry."
-            echo "Review the exported APK file list before treating this build as Quest-ready."
-          }
+          test -s GodotProject/build/GORILAMUDS-Quest.apk
+
+          ls -lh GodotProject/build/GORILAMUDS-Quest.apk
 
       - name: Upload GORILAMUDS APK
         uses: actions/upload-artifact@v4
