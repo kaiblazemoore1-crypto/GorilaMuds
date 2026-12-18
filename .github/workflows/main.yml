@@ -114,14 +114,12 @@ jobs:
 
       - name: Start Android Debug Bridge before Godot editor startup
         shell: bash
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/platform-tools/adb" kill-server || true
-          "$ANDROID_HOME/platform-tools/adb" start-server
-          "$ANDROID_HOME/platform-tools/adb" devices
-          "$ANDROID_HOME/platform-tools/adb" version
+          adb kill-server || true
+          adb start-server
+          adb devices
+          adb version
 
       - name: Validate Quest Meta OpenXR export configuration
         shell: bash
