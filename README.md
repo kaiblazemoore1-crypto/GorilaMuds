@@ -2,11 +2,12 @@
 
 GORILAMUDS is an original standalone VR tag-style game prototype for Meta Quest.
 
-## Project source
+## Starter project archive
 
-The Unity starter project is packaged in **GorilaMuds_Unity_Starter.zip** in this repository. Extract it and open the inner `GorilaMuds` folder in Unity Hub.
+Download **GorilaMuds_Unity_Starter.zip** from the ChatGPT conversation attachment, then extract it and upload the extracted `GorilaMuds` folder contents to this repository. The archive contains the Unity project source.
 
-The project includes:
+## Included in the starter project
+
 - Quest/OpenXR project configuration
 - Runtime-generated prototype arena and in-game computer
 - `MODS → 1 SoundBoard` activation
@@ -20,7 +21,7 @@ The app creates its own app-specific folder at runtime:
 
 `Android/data/com.gorilamuds.game/files/SoundBoard/Sounds/`
 
-Place MP3 files there and press **Reload Sounds** in the SoundBoard.
+Place MP3 files there and press **Reload Sounds**.
 
 ## Build status
 
