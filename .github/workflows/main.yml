@@ -93,7 +93,7 @@ jobs:
           rm -rf GodotProject/addons/godotopenxrvendors
           cp -a "$PLUGIN_DIR" GodotProject/addons/godotopenxrvendors
 
-          if [[ ! -f GodotProject/addons/godotopenxrvendors/plugin.cfg && ! -f GodotProject/addons/godotopenxrvendors/godotopenxrvendors.gdextension ]]; then
+          if [[ ! -f GodotProject/addons/godotopenxrvendors/plugin.gdextension ]]; then
             echo "OpenXR Vendors plugin files were not installed as expected."
             find GodotProject/addons/godotopenxrvendors -maxdepth 3 -type f -print
             exit 1
