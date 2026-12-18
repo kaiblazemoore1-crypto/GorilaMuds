@@ -17,44 +17,33 @@ jobs:
     outputs:
       configured: ${{ steps.check.outputs.configured }}
     steps:
-      - name: Check for UNITY_LICENSE secret
+      - name: Check required Unity Personal license secrets
         id: check
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         shell: bash
         run: |
-          if [[ -n "$UNITY_LICENSE" ]]; then
+          if [[ -n "$UNITY_LICENSE" && -n "$UNITY_EMAIL" && -n "$UNITY_PASSWORD" ]]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
-            echo "Unity license secret is configured."
+            echo "Unity license secrets are configured."
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "UNITY_LICENSE is not set. The activation-file job will run."
+            echo "Unity license secrets are not all configured."
           fi
 
-  request-unity-activation:
-    name: Request Unity activation file
+  license-setup-required:
+    name: Unity license setup required
     needs: check-unity-license
     if: needs.check-unity-license.outputs.configured == 'false'
     runs-on: ubuntu-latest
     steps:
-      - name: Request manual activation file
-        id: activation
-        uses: game-ci/unity-request-activation-file@v2
-
-      - name: Upload Unity activation file
-        uses: actions/upload-artifact@v4
-        with:
-          name: Unity-Activation-File
-          path: ${{ steps.activation.outputs.filePath }}
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Explain next step
+      - name: Show license setup instructions
         run: |
-          echo "Download the Unity-Activation-File artifact from this workflow run."
-          echo "Use the .alf file on Unity's license activation page to obtain a .ulf file."
-          echo "Add the complete .ulf file contents to Settings > Secrets and variables > Actions as UNITY_LICENSE."
-          echo "Then run this workflow again using Run workflow."
+          echo "::notice title=Unity license required::Add UNITY_LICENSE, UNITY_EMAIL, and UNITY_PASSWORD as repository Actions secrets, then run this workflow again."
+          echo "For a Unity Personal license, activate it in Unity Hub and copy the contents of the generated Unity_lic.ulf file into the UNITY_LICENSE secret."
+          echo "Do not commit the .ulf file or paste it into chat."
 
   build-quest-apk:
     name: Build Android APK
