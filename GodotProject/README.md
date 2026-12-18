@@ -21,3 +21,6 @@ The repository workflow downloads the official Godot 4.8 stable editor and match
 This is an early source prototype, not a finished or headset-tested game. The hand-push locomotion needs tuning against real Quest tracking. The menu interaction needs in-headset testing. The current sound playback is local to the wearer. **Other players will not hear sound yet**: that requires an actual multiplayer voice provider and mixing captured SoundBoard audio into this game's outgoing voice stream. This is not a system-wide virtual microphone for other Quest apps. Public/private online rooms are not connected to a server yet.
 
 The Android package is arm64 and OpenXR-enabled. It is intended as a common Android/OpenXR build for Quest 2, Quest 3, Quest 3S, and Quest Pro, but support must be verified on each headset before claiming compatibility.
+
+
+CI pipeline note: the Godot 4.8 Quest APK workflow is configured in `.github/workflows/main.yml`.
