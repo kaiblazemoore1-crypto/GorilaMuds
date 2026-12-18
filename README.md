@@ -17,15 +17,21 @@ The Unity starter project is stored in `GorilaMuds_Unity_Starter.zip`. GitHub Ac
 
 ## Build a Quest APK
 
-1. Open the **Actions** tab.
-2. Select **Build GORILAMUDS Quest APK**.
-3. Press **Run workflow**.
-4. On the first run, the workflow creates a `Unity-Activation-File` artifact. Download it from the workflow run.
-5. Use the `.alf` file on Unity's manual license activation page to obtain a `.ulf` license file.
-6. In this repository, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `UNITY_LICENSE` and paste the complete contents of the `.ulf` file.
-7. Run **Build GORILAMUDS Quest APK** again. When the build succeeds, download the `GORILAMUDS-Quest-APK` artifact from that run.
+The GitHub Actions workflow is in `.github/workflows/main.yml`.
 
-Never paste your Unity license file, account password, or other secrets into an issue or chat. The workflow uses GameCI's Unity Builder and requires a valid Unity license. See the [GameCI activation guide](https://game.ci/docs/github/activation/) and [builder guide](https://game.ci/docs/github/builder/).
+1. Activate a Unity Personal license in Unity Hub. In Unity Hub, open **Preferences → Licenses → Add → Get a free Personal license**.
+2. Copy the generated `Unity_lic.ulf` file contents. Typical locations are:
+   - Windows: `C:\\ProgramData\\Unity\\Unity_lic.ulf`
+   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+3. In this repository, open **Settings → Secrets and variables → Actions** and add three repository secrets:
+   - `UNITY_LICENSE`: the complete contents of `Unity_lic.ulf`
+   - `UNITY_EMAIL`: the email address for the Unity account
+   - `UNITY_PASSWORD`: the Unity account password
+4. Open **Actions → Build GORILAMUDS Quest APK → Run workflow**.
+5. When the build succeeds, download the `GORILAMUDS-Quest-APK` artifact from that workflow run.
+
+Never commit the .ulf file or paste your license, account password, or other secrets into an issue or chat. See the [GameCI activation guide](https://game.ci/docs/github/activation/) and [builder guide](https://game.ci/docs/github/builder/) for the current process.
 
 ## Sound files
 
