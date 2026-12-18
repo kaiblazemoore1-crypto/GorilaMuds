@@ -139,14 +139,14 @@ func _build_player() -> void:
 	left_controller = XRController3D.new()
 	left_controller.name = "LeftHand"
 	left_controller.tracker = &"left_hand"
-	left_controller.pose = &"aim"
+	left_controller.pose = &"aim_pose"
 	xr_origin.add_child(left_controller)
 	_add_hand_visual(left_controller, Color(0.24, 0.66, 0.92))
 
 	right_controller = XRController3D.new()
 	right_controller.name = "RightHand"
 	right_controller.tracker = &"right_hand"
-	right_controller.pose = &"aim"
+	right_controller.pose = &"aim_pose"
 	xr_origin.add_child(right_controller)
 	_add_hand_visual(right_controller, Color(0.95, 0.62, 0.22))
 
