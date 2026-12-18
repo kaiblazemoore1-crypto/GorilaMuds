@@ -6,7 +6,9 @@ GORILAMUDS is an original standalone VR tag-style game prototype using Godot 4.8
 
 - OpenXR startup with desktop preview fallback.
 - Original low-poly outdoor test arena.
-- Two tracked XR controllers and an early hand-push locomotion prototype.
+- A visible first-person avatar rig with a torso, shoulders, long connected arms, tracked palms, and wrist cuffs.
+- Hand-contact arm-swing locomotion: pushing tracked palms against the ground, trunks, boulders, branches, and platforms moves the player in the opposite direction.
+- Gravity, air momentum, friction, haptic contact feedback, and a left-thumbstick safety movement fallback.
 - A 3D computer with `MODS` → `1 SOUNDBOARD`.
 - A menu surface attached to the left hand; point at it with the right controller and press the trigger.
 - MP3 discovery, alphabetical sorting, search, Play, Stop, Volume, Loop, and Reload Sounds.
