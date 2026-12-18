@@ -205,7 +205,7 @@ func _build_computer() -> void:
 func _add_computer_button(parent: Node3D, label: String, at: Vector3) -> void:
 	var button = StaticBody3D.new()
 	button.set_script(WorldButtonScript)
-	button.name = label
+	button.name = label.replace("/", "_")
 	button.set("button_text", label)
 	button.set("button_size", Vector3(1.05, 0.18, 0.08))
 	button.position = at
