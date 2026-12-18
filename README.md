@@ -26,7 +26,7 @@ No Unity license or Unity secrets are needed.
 3. Click **Run workflow**.
 4. When it succeeds, download the **GORILAMUDS-Quest-APK** artifact from that workflow run.
 
-The workflow downloads Godot 4.8 stable and matching Android export templates, installs Java/Android build tools on the GitHub runner, imports the project, and exports an arm64 OpenXR Android APK.
+The workflow downloads Godot 4.8 stable, matching Android export templates, and the official Godot OpenXR Vendors 5.2.1 addon; it then enables the Meta OpenXR plugin in the Android export preset and exports an arm64 Quest APK. This Meta plugin step was added because the earlier APK included the generic OpenXR loader but did not include Meta-specific vendor support.
 
 ## Important current limitations
 
