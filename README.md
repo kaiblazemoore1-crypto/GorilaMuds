@@ -1,50 +1,37 @@
 # GORILAMUDS
 
-GORILAMUDS is an original standalone VR tag-style game prototype for Meta Quest.
+GORILAMUDS is an original standalone VR tag-style game prototype for Meta Quest. The project is now being rebuilt with **Godot 4.8 + OpenXR**; the old Unity starter ZIP is retained only as an archive.
 
-## Project source
+## Godot project
 
-The Unity starter project is stored in `GorilaMuds_Unity_Starter.zip`. GitHub Actions extracts this archive before building.
+The active source is in `GodotProject/`.
 
-## Included in the starter prototype
-
-- Runtime-generated placeholder arena and in-game computer
-- `MODS → 1 SoundBoard` activation
-- Hand-mounted SoundBoard with MP3 scanning, alphabetical list, search, Play, Stop, Volume, Loop, and Reload Sounds
-- Basic arm-swing locomotion prototype
-- Private-room keypad and multiplayer/voice transport integration interfaces
-- Unity Editor menu item to generate a starter scene and build an Android APK
+Current prototype features:
+- OpenXR startup and desktop preview fallback.
+- Original low-poly outdoor test arena.
+- Two tracked XR controllers and an early hand-push locomotion prototype.
+- In-game computer: `MODS → 1 SOUNDBOARD`.
+- Left-hand-attached SoundBoard menu, operated by pointing with the right controller and pressing its trigger.
+- MP3 scanning, alphabetical listing, search, Play, Stop, Volume, Loop, and Reload Sounds.
+- Automatic creation of the requested Android app-specific folder:
+  `Android/data/com.gorilamuds.game/files/SoundBoard/Sounds/`
+  with a private app-data fallback if Android denies the external app-folder path.
 
 ## Build a Quest APK
 
-The GitHub Actions workflow is in `.github/workflows/main.yml`.
+No Unity license or Unity secrets are needed.
 
-1. Activate a Unity Personal license in Unity Hub. In Unity Hub, open **Preferences → Licenses → Add → Get a free Personal license**.
-2. Copy the generated `Unity_lic.ulf` file contents. Typical locations are:
-   - Windows: `C:\\ProgramData\\Unity\\Unity_lic.ulf`
-   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
-   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
-3. In this repository, open **Settings → Secrets and variables → Actions** and add three repository secrets:
-   - `UNITY_LICENSE`: the complete contents of `Unity_lic.ulf`
-   - `UNITY_EMAIL`: the email address for the Unity account
-   - `UNITY_PASSWORD`: the Unity account password
-4. Open **Actions → Build GORILAMUDS Quest APK → Run workflow**.
-5. When the build succeeds, download the `GORILAMUDS-Quest-APK` artifact from that workflow run.
+1. Open the **Actions** tab.
+2. Select **Build GORILAMUDS Quest APK**.
+3. Click **Run workflow**.
+4. When it succeeds, download the **GORILAMUDS-Quest-APK** artifact from that workflow run.
 
-Never commit the .ulf file or paste your license, account password, or other secrets into an issue or chat. See the [GameCI activation guide](https://game.ci/docs/github/activation/) and [builder guide](https://game.ci/docs/github/builder/) for the current process.
+The workflow downloads Godot 4.8 stable and matching Android export templates, installs Java/Android build tools on the GitHub runner, imports the project, and exports an arm64 OpenXR Android APK.
 
-## Sound files
+## Important current limitations
 
-The app creates its app-specific folder at runtime:
+This is an early source prototype, not a finished or headset-tested game. Hand-push locomotion and the hand-menu pointer require real Quest testing and tuning. The SoundBoard currently plays locally for the wearer. **Other players will not hear sounds yet**: that requires an actual multiplayer voice provider and mixing the SoundBoard audio into this game's outgoing voice stream. It does not create a system-wide virtual microphone for other Quest apps. Public/private online rooms are not connected to an online server yet.
 
-`Android/data/com.gorilamuds.game/files/SoundBoard/Sounds/`
+The APK is intended as a common Android/OpenXR arm64 build for Quest 2, Quest 3, Quest 3S, and Quest Pro, but compatibility must be verified on each headset.
 
-Place MP3 files there and press **Reload Sounds** in the SoundBoard.
-
-## Current limitations
-
-This is a starter prototype, not a finished or device-tested game. The arena and player visuals are placeholders rather than a finished Gorilla Tag-style world. The multiplayer room and voice interfaces are adapter points: an actual online networking and voice provider still needs to be implemented and configured. The SoundBoard currently plays locally; to let other players in GORILAMUDS hear it, its audio must be mixed into this game's outgoing voice-chat stream. It does not create a system-wide virtual microphone for other Quest apps.
-
-A successful Android APK build alone does not prove that OpenXR setup, controller tracking, or Quest runtime behavior is correct; those still need headset testing.
-
-Only use original or properly licensed assets. GORILAMUDS is not affiliated with Gorilla Tag.
+Only original or properly licensed assets are used. GORILAMUDS is not affiliated with Gorilla Tag.

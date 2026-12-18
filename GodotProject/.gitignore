@@ -1,0 +1,6 @@
+.godot/
+.android/
+.export/
+build/
+*.apk
+*.aab
