@@ -26,19 +26,13 @@ jobs:
           unzip -q GorilaMuds_Unity_Starter.zip -d .unityproject
           test -f .unityproject/GorilaMuds/ProjectSettings/ProjectVersion.txt
 
-      - name: Cache Unity Library
-        uses: actions/cache@v4
-        with:
-          path: .unityproject/GorilaMuds/Library
-          key: Unity-${{ hashFiles('GorilaMuds_Unity_Starter.zip') }}
-
-      - name: Build GORILAMUDS APK
+      - name: Build Quest APK
         uses: game-ci/unity-builder@v4
+
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
 
         with:
           projectPath: .unityproject/GorilaMuds
